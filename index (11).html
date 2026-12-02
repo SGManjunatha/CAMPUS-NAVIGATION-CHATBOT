@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Campus Navigation AI</title>
+  <style>
+    :root{--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;--text:#edf3fb;--muted:#9aabc1;--accent:#62d6bd;--blue:#78a9ff;--danger:#ff8f8f}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1b3450 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    header{padding:22px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0b1220d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+    .brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),#4388c9);display:grid;place-items:center;color:#08201d;font-size:22px;font-weight:900}
+    h1{font-size:18px;margin:0}.subtitle{font-size:12px;color:var(--muted)}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#e2a64c}.dot.online{background:var(--accent)}
+    main{max-width:1450px;margin:auto;padding:26px clamp(14px,3vw,38px) 48px}.intro{margin-bottom:22px}.intro h2{font-size:clamp(23px,3vw,32px);margin:0 0 5px}.intro p{margin:0;color:var(--muted)}
+    .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.85fr);gap:18px;align-items:start}.panel{background:linear-gradient(160deg,#152338,#101a2a);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 14px 40px #0002}.panel-head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.panel-head h3{margin:0;font-size:16px}.panel-body{padding:18px}
+    .map-wrap{background:#0d1726;min-height:440px;position:relative;overflow:hidden}.map-wrap svg{width:100%;height:440px;display:block}.map-legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.legend-item{display:flex;align-items:center;gap:6px}.legend-dot{width:9px;height:9px;border-radius:50%;background:var(--blue)}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted);font-weight:600}select,input,textarea{width:100%;background:#0c1726;color:var(--text);border:1px solid #31435c;border-radius:10px;padding:11px 12px;font:inherit;outline:none}select:focus,input:focus,textarea:focus{border-color:var(--accent)}
+    button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#08201d;font-weight:750;font:inherit;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button.secondary{background:#24364e;color:var(--text);border:1px solid #354a66}button:disabled{opacity:.5;cursor:not-allowed;transform:none}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.result{margin-top:14px;background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:13px;color:#dce8f7;min-height:48px;white-space:pre-wrap}.muted{color:var(--muted)}.chat-box{height:300px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;background:#0c1726;border:1px solid var(--line);border-radius:12px}.bubble{max-width:90%;padding:10px 12px;border-radius:12px;font-size:14px;white-space:pre-wrap}.bubble.bot{background:#1b2b41;align-self:flex-start}.bubble.user{background:#174d49;align-self:flex-end}.chat-compose{display:flex;gap:8px;margin-top:10px}.chat-compose input{flex:1;min-width:0}.chat-compose button{white-space:nowrap}.side{display:flex;flex-direction:column;gap:18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#0c1726;border:1px solid var(--line);padding:12px;border-radius:12px}.stat strong{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+    .node{cursor:pointer}.node circle{fill:#7ba9e9;stroke:#d5e7ff;stroke-width:2}.node text{fill:#e9f2ff;font-size:12px;paint-order:stroke;stroke:#0d1726;stroke-width:3px;stroke-linejoin:round}.node.junction circle{fill:#e5b65e}.node.selected circle{fill:var(--accent);stroke:#fff;stroke-width:3}.edge{stroke:#52677f;stroke-width:4;stroke-linecap:round;opacity:.72}.route-edge{stroke:var(--accent);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 5px #62d6bd88)}.empty{color:var(--muted);text-align:center;padding:30px 10px}
+    footer{text-align:center;color:#71839b;font-size:12px;padding:24px}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.map-wrap,.map-wrap svg{min-height:340px;height:340px}}@media(max-width:520px){header{padding:14px}.status{font-size:0}.controls{grid-template-columns:1fr}.field.full{grid-column:auto}.panel-body{padding:13px}.map-wrap,.map-wrap svg{height:300px;min-height:300px}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px}.stat strong{font-size:18px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">⌖</div><div><h1>Campus Navigation AI</h1><div class="subtitle">Smart routes • Campus map • AI assistant</div></div></div>
+  <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Connecting to server…</span></div>
+</header>
+<main>
+  <section class="intro"><h2>Find your way around campus.</h2><p>Explore campus locations, calculate the best route, and ask the AI navigation assistant.</p></section>
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><h3>Interactive campus map</h3><span class="subtitle" id="mapHint">Loading map…</span></div>
+      <div class="map-wrap" id="mapWrap"><div class="empty">Loading campus map…</div></div>
+      <div class="map-legend"><span class="legend-item"><i class="legend-dot"></i> Campus location</span><span class="legend-item"><i class="legend-dot" style="background:#e5b65e"></i> Junction</span><span class="legend-item"><i class="legend-dot" style="background:#62d6bd"></i> Selected / route</span></div>
+    </section>
+    <aside class="side">
+      <section class="panel">
+        <div class="panel-head"><h3>Plan a route</h3></div>
+        <div class="panel-body">
+          <div class="controls">
+            <div class="field"><label for="start">START LOCATION</label><select id="start"><option value="">Loading locations…</option></select></div>
+            <div class="field"><label for="goal">DESTINATION</label><select id="goal"><option value="">Loading locations…</option></select></div>
+            <div class="field full"><label for="algorithm">SEARCH ALGORITHM</label><select id="algorithm"><option value="astar">A* Search</option><option value="dijkstra">Dijkstra</option><option value="bfs">Breadth-First Search</option><option value="dfs">Depth-First Search</option><option value="greedy">Greedy Best-First Search</option></select></div>
+          </div>
+          <div class="actions"><button id="routeBtn" onclick="findRoute()">Find route</button><button class="secondary" onclick="compareRoutes()">Compare algorithms</button></div>
+          <div class="result" id="routeResult">Choose a start location and destination to begin.</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h3>Campus overview</h3></div>
+        <div class="panel-body"><div class="stats"><div class="stat"><strong id="nodeCount">—</strong><span>LOCATIONS</span></div><div class="stat"><strong id="edgeCount">—</strong><span>PATHS</span></div><div class="stat"><strong id="namedCount">—</strong><span>PLACES</span></div></div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h3>AI navigation assistant</h3><span class="subtitle">Ask a question</span></div>
+        <div class="panel-body">
+          <div class="chat-box" id="chatBox"><div class="bubble bot">Hello! I can help you find campus locations and routes. Where would you like to go?</div></div>
+          <div class="chat-compose"><input id="chatInput" placeholder="e.g. How do I reach the library?" onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()" id="sendBtn">Send</button></div>
+          <div class="subtitle" style="margin-top:8px">The AI response uses the Python backend configured for this site.</div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer>Campus Navigation AI Bot</footer>
+<script>
+/*
+  IMPORTANT FOR GITHUB PAGES:
+  Deploy your Python server separately (for example, on Render or Railway),
+  then replace the URL below with your backend's public base URL.
+  Do not include a trailing slash. Example: https://your-campus-api.example.com
+*/
+const API_BASE = (window.CAMPUS_API_BASE || "http://localhost:8000").replace(/\/$/, "");
+let campusNodes = [], campusEdges = [], activeRoute = [];
+
+const $ = id => document.getElementById(id);
+function api(path, options={}) {
+  return fetch(API_BASE + path, { ...options, headers: { "Content-Type":"application/json", ...(options.headers||{}) } });
+}
+function setStatus(ok, message) {
+  $("statusDot").classList.toggle("online", ok);
+  $("statusText").textContent = message;
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function loadMap() {
+  try {
+    const response = await api("/api/map");
+    if (!response.ok) throw new Error("Server returned " + response.status);
+    const data = await response.json();
+    campusNodes = data.nodes || []; campusEdges = data.edges || [];
+    $("nodeCount").textContent = data.total_nodes ?? campusNodes.length;
+    $("edgeCount").textContent = data.total_edges ?? campusEdges.length;
+    $("namedCount").textContent = data.named_count ?? campusNodes.length;
+    $("mapHint").textContent = `${campusNodes.length} locations`;
+    populateSelects(); drawMap(); setStatus(true, "Backend connected");
+  } catch (err) {
+    setStatus(false, "Backend not connected");
+    $("mapHint").textContent = "Connection unavailable";
+    $("mapWrap").innerHTML = `<div class="empty">Could not load the campus map.<br><br>${escapeHtml(err.message)}<br><br>Check that your Python backend is running and API_BASE is correct.</div>`;
+    $("start").innerHTML = '<option value="">Backend unavailable</option>';
+    $("goal").innerHTML = '<option value="">Backend unavailable</option>';
+  }
+}
+function populateSelects() {
+  const options = campusNodes.map(n => `<option value="${escapeHtml(n.id)}">${escapeHtml(n.name)}</option>`).join("");
+  $("start").innerHTML = options; $("goal").innerHTML = options;
+  const start = campusNodes.find(n => n.id === "main_gate");
+  const goal = campusNodes.find(n => n.id === "library");
+  if (start) $("start").value = start.id;
+  if (goal) $("goal").value = goal.id;
+}
+function drawMap() {
+  if (!campusNodes.length) return;
+  const width=900, height=440, pad=55;
+  const xs=campusNodes.map(n=>Number(n.x)||0), ys=campusNodes.map(n=>Number(n.y)||0);
+  const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+  const sx=x=>pad+(x-minX)/(maxX-minX||1)*(width-2*pad);
+  const sy=y=>pad+(y-minY)/(maxY-minY||1)*(height-2*pad);
+  const byId=Object.fromEntries(campusNodes.map(n=>[n.id,n]));
+  const edges=campusEdges.map(e=>{
+    const a=byId[e.source],b=byId[e.target]; if(!a||!b)return "";
+    const onRoute=activeRoute.includes(e.source)&&activeRoute.includes(e.target)&&Math.abs(activeRoute.indexOf(e.source)-activeRoute.indexOf(e.target))===1;
+    return `<line class="${onRoute?'route-edge':'edge'}" x1="${sx(a.x)}" y1="${sy(a.y)}" x2="${sx(b.x)}" y2="${sy(b.y)}"/>`;
+  }).join("");
+  const nodes=campusNodes.map(n=>{
+    const x=sx(n.x),y=sy(n.y), selected=activeRoute.includes(n.id), junction=!!n.is_junction;
+    return `<g class="node ${junction?'junction':''} ${selected?'selected':''}" data-id="${escapeHtml(n.id)}" transform="translate(${x},${y})" onclick="selectNode('${String(n.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')"><circle r="${selected?9:6}"/><text x="10" y="-10">${escapeHtml(n.name)}</text></g>`;
+  }).join("");
+  $("mapWrap").innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Campus map"><defs><pattern id="grid" width="35" height="35" patternUnits="userSpaceOnUse"><path d="M 35 0 L 0 0 0 35" fill="none" stroke="#1a2a3d" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/>${edges}${nodes}</svg>`;
+}
+function selectNode(id) {
+  if ($("start").value === id) $("start").value = id;
+  else if ($("goal").value === id) $("goal").value = id;
+  else $("goal").value = id;
+  $("routeResult").textContent = "Selected: " + (campusNodes.find(n=>n.id===id)?.name || id);
+}
+function showRoute(data) {
+  const route=data.route || data;
+  activeRoute=route.path || route.node_ids || route.nodes?.map(n=>typeof n==="string"?n:n.id) || [];
+  drawMap();
+  const names=route.path_names || route.location_names || route.nodes?.map(n=>typeof n==="string"?(campusNodes.find(x=>x.id===n)?.name||n):n.name) || activeRoute.map(id=>campusNodes.find(n=>n.id===id)?.name||id);
+  const distance=route.total_distance ?? route.distance ?? route.cost;
+  $("routeResult").textContent = (names.length ? "Route: " + names.join(" → ") : JSON.stringify(route,null,2)) + (distance!==undefined ? `\nDistance: ${distance}` : "");
+}
+async function findRoute() {
+  const start_id=$("start").value, goal_id=$("goal").value;
+  if(!start_id||!goal_id){$("routeResult").textContent="Select both locations first.";return;}
+  $("routeBtn").disabled=true; $("routeResult").textContent="Calculating route…";
+  try {
+    const r=await api("/api/route",{method:"POST",body:JSON.stringify({start_id,goal_id,algorithm:$("algorithm").value})});
+    const d=await r.json(); if(!r.ok)throw new Error(d.error||"Route request failed");
+    showRoute(d);
+  } catch(e){$("routeResult").textContent="Could not calculate route: "+e.message;}
+  finally{$("routeBtn").disabled=false;}
+}
+async function compareRoutes() {
+  const start_id=$("start").value,goal_id=$("goal").value;
+  if(!start_id||!goal_id)return;
+  $("routeResult").textContent="Comparing algorithms…";
+  try {
+    const r=await api("/api/compare",{method:"POST",body:JSON.stringify({start_id,goal_id})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||"Comparison failed");
+    const rows=d.comparisons||[];
+    $("routeResult").textContent=rows.map(x=>`${x.algorithm||"Algorithm"}: ${(x.path_names||x.path||[]).join(" → ")}${x.total_distance!==undefined?" | Distance: "+x.total_distance:""}${x.execution_time_ms!==undefined?" | Time: "+x.execution_time_ms+" ms":""}`).join("\n\n")||JSON.stringify(d,null,2);
+    if(rows[0])showRoute({route:rows[0]});
+  }catch(e){$("routeResult").textContent="Comparison unavailable: "+e.message;}
+}
+function addBubble(text,who) {
+  const div=document.createElement("div");div.className="bubble "+who;div.textContent=text;
+  $("chatBox").appendChild(div);$("chatBox").scrollTop=$("chatBox").scrollHeight;
+}
+async function sendChat() {
+  const input=$("chatInput"),message=input.value.trim();if(!message)return;
+  addBubble(message,"user");input.value="";$("sendBtn").disabled=true;
+  try {
+    const payload={message,algorithm:$("algorithm").value,current_start_id:$("start").value||null};
+    const r=await api("/api/chat",{method:"POST",body:JSON.stringify(payload)});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||"Chat request failed");
+    addBubble(d.reply||"I couldn't generate a response.", "bot");
+    if(d.route)showRoute({route:d.route});
+    if(d.detected_start && campusNodes.some(n=>n.id===d.detected_start))$("start").value=d.detected_start;
+    if(d.detected_goal && campusNodes.some(n=>n.id===d.detected_goal))$("goal").value=d.detected_goal;
+  }catch(e){addBubble("Unable to contact the AI server: "+e.message,"bot");}
+  finally{$("sendBtn").disabled=false;input.focus();}
+}
+loadMap();
+</script>
+</body>
+</html>
